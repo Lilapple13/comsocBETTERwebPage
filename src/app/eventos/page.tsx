@@ -1,0 +1,133 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { PageHeader } from "@/components/PageHeader";
+import { getEventos } from "@/lib/data";
+import { formatearHora, formatearRango, isoFecha, tieneHora } from "@/lib/format";
+import { AUDIENCIAS, MODALIDADES, TIPOS_EVENTO, type Evento } from "@/lib/types";
+
+export const metadata: Metadata = {
+  title: "Eventos",
+  description: "Ponencias, talleres, competencias y visitas técnicas del capítulo.",
+};
+
+export const dynamic = "force-dynamic";
+
+function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean }) {
+  const etiquetas = [
+    TIPOS_EVENTO[evento.tipo],
+    evento.modalidad ? MODALIDADES[evento.modalidad] : null,
+    evento.audiencia ? AUDIENCIAS[evento.audiencia] : null,
+  ].filter(Boolean);
+  const fecha = evento.fechaTexto
+    ? `${evento.fechaTexto} de ${formatearRango(evento.inicio).slice(-4)}`
+    : formatearRango(evento.inicio, evento.fin);
+  const conHora = !evento.fechaTexto && tieneHora(evento.inicio);
+
+  return (
+    <li className="grid gap-4 border-b border-linea py-6 transition-colors hover:bg-hielo/50 md:grid-cols-12 md:gap-8">
+      <div className="text-sm text-humo md:col-span-3">
+        <time dateTime={isoFecha(evento.inicio)} className="block font-bold text-tiza">
+          {fecha}
+        </time>
+        {conHora && (
+          <span>
+            {formatearHora(evento.inicio)}
+            {evento.fin && tieneHora(evento.fin) ? ` – ${formatearHora(evento.fin)}` : ""}
+          </span>
+        )}
+      </div>
+      <div className="md:col-span-6">
+        <h3 className="nombre text-2xl">{evento.titulo}</h3>
+        <p className="mt-1 text-sm font-bold">
+          {etiquetas.join(" · ")}
+          {evento.lugar ? ` · ${evento.lugar}` : ""}
+        </p>
+        <p className="mt-2 max-w-[62ch] text-hueso/80">{evento.descripcion}</p>
+        {terminado ? (
+          <p className="mt-4 inline-block border border-linea px-3 py-1 text-sm font-bold text-humo">
+            Evento terminado
+          </p>
+        ) : (
+          evento.enlaceExterno && (
+            <a
+              href={evento.enlaceExterno}
+              className="enlace mt-3 inline-block font-bold"
+              rel="noopener noreferrer"
+              target="_blank"
+            >
+              Más información
+            </a>
+          )
+        )}
+      </div>
+      {evento.imagenUrl && (
+        <div className="md:col-span-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={evento.imagenUrl}
+            alt={`Imagen del evento ${evento.titulo}`}
+            loading="lazy"
+            className="aspect-[16/10] w-full max-w-sm border border-linea-fuerte object-cover md:max-w-none"
+          />
+        </div>
+      )}
+    </li>
+  );
+}
+
+export default async function Eventos() {
+  const { proximos, pasados } = await getEventos();
+  const vacio = proximos.length === 0 && pasados.length === 0;
+
+  return (
+    <>
+      <PageHeader
+        titulo="Eventos que conectan"
+        texto="Ponencias, talleres, competencias y visitas técnicas para aprender y conectar con la comunidad."
+      />
+      <section className="py-16 md:py-24">
+        <div className="contenedor">
+          {vacio ? (
+            <div className="max-w-[56ch]">
+              <h2 className="titulo">Estamos armando la agenda</h2>
+              <p className="mt-4 text-xl text-hueso/80">
+                Todavía no hay eventos publicados. Cuando tengamos fechas, las
+                verás aquí.
+              </p>
+              <Link href="/noticias" className="boton boton-primario mt-6">
+                Leer las noticias
+              </Link>
+            </div>
+          ) : (
+            <div className="space-y-14">
+              <div>
+                <h2 className="titulo">Próximos eventos</h2>
+                {proximos.length > 0 ? (
+                  <ul className="mt-8 border-t border-linea-fuerte">
+                    {proximos.map((e) => (
+                      <EventoFila key={e.id} evento={e} terminado={false} />
+                    ))}
+                  </ul>
+                ) : (
+                  <p className="mt-4 text-hueso/80">
+                    No hay eventos programados por ahora.
+                  </p>
+                )}
+              </div>
+              {pasados.length > 0 && (
+                <div>
+                  <h2 className="titulo">Eventos anteriores</h2>
+                  <ul className="mt-8 border-t border-linea-fuerte">
+                    {pasados.map((e) => (
+                      <EventoFila key={e.id} evento={e} terminado />
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </div>
+          )}
+        </div>
+      </section>
+    </>
+  );
+}

@@ -1,0 +1,325 @@
+// Esquema de la web del capítulo estudiantil
+// Stack: Next.js + PostgreSQL (Neon) + Prisma 6
+// Los campos del formulario de postulación (pasos 2 y 3) son una propuesta
+// que se puede ajustar antes de abrir la primera convocatoria.
+
+generator client {
+  provider   = "prisma-client-js"
+  engineType = "client"
+}
+
+datasource db {
+  provider  = "postgresql"
+  // Conexión de la aplicación (en Neon puede ser la "pooled")
+  url       = env("DATABASE_URL")
+  // Conexión directa, usada por las migraciones (en Neon, la que NO lleva "-pooler")
+  directUrl = env("DIRECT_URL")
+}
+
+// ---------------------------------------------------------------
+// ADMIN (login con Google, sin contraseñas)
+//
+// El titular del proyecto se define con la variable de entorno TITULAR_EMAIL:
+// tiene todos los permisos y es el único que gestiona esta tabla, así que
+// nunca puede quedar bloqueado aunque la tabla esté vacía.
+// Las demás personas se registran aquí con los permisos que necesiten.
+// Una persona puede tener varios permisos.
+// ---------------------------------------------------------------
+
+enum PermisoAdmin {
+  POSTULACIONES  // revisar postulaciones, agendar entrevistas, notificar resultados
+  CONTENIDO      // noticias y eventos
+  TIENDA         // campañas, productos y pedidos
+}
+
+model Admin {
+  id       String         @id @default(cuid())
+  correo   String         @unique
+  nombre   String
+  permisos PermisoAdmin[]
+  activo   Boolean        @default(true)
+  creadoEn DateTime       @default(now())
+}
+
+// ---------------------------------------------------------------
+// POSTULACIONES
+// ---------------------------------------------------------------
+
+model Area {
+  id            String         @id @default(cuid())
+  slug          String         @unique
+  nombre        String
+  descripcion   String?
+  orden         Int            @default(0)
+  activa        Boolean        @default(true)
+  postulaciones Postulacion[]
+}
+
+enum EstadoPostulacion {
+  RECIBIDA
+  EN_REVISION
+  ENTREVISTA
+  ACEPTADA
+  DECLINADA
+}
+
+// Convocatoria por ciclo. El formulario solo se muestra si hay una convocatoria
+// activa y la fecha actual está entre abreEn y cierraEn.
+model Convocatoria {
+  id            String        @id @default(cuid())
+  slug          String        @unique // ej. "2026-2"
+  nombre        String                // ej. "Convocatoria 2026-2"
+  abreEn        DateTime
+  cierraEn      DateTime
+  activa        Boolean       @default(false)
+  postulaciones Postulacion[]
+}
+
+model Postulacion {
+  id              String            @id @default(cuid())
+  // Paso 1 (confirmado en la web original)
+  nombres         String
+  apellidoPaterno String
+  apellidoMaterno String
+  // Paso 2: datos académicos (propuesto)
+  correo          String
+  telefono        String?
+  universidad     String
+  carrera         String
+  ciclo           Int?
+  codigoAlumno    String?           // opcional: quien postula desde otra universidad puede no tener código PUCP
+  // Paso 3: motivación y área (propuesto)
+  areaId          String
+  area            Area              @relation(fields: [areaId], references: [id])
+  convocatoriaId  String
+  convocatoria    Convocatoria      @relation(fields: [convocatoriaId], references: [id])
+  motivacion      String
+  // Gestión interna
+  consentimiento  Boolean           // aceptación del tratamiento de datos personales
+  estado          EstadoPostulacion @default(RECIBIDA)
+  entrevistaEn    DateTime?         // fecha y hora de la entrevista, si se agendó
+  notificadoEn    DateTime?         // cuándo se envió el correo con el resultado
+  notasInternas   String?
+  historial       PostulacionHistorial[]
+  creadoEn        DateTime          @default(now())
+  actualizadoEn   DateTime          @updatedAt
+
+  @@index([estado])
+  @@index([areaId])
+  @@index([convocatoriaId])
+  @@index([creadoEn])
+}
+
+// Quién cambió el estado de una postulación, cuándo y con qué nota
+model PostulacionHistorial {
+  id             String             @id @default(cuid())
+  postulacionId  String
+  postulacion    Postulacion        @relation(fields: [postulacionId], references: [id], onDelete: Cascade)
+  estadoAnterior EstadoPostulacion?
+  estadoNuevo    EstadoPostulacion
+  adminCorreo    String             // quién hizo el cambio; puede ser el titular, que no está en la tabla Admin
+  nota           String?
+  creadoEn       DateTime           @default(now())
+
+  @@index([postulacionId])
+}
+
+// ---------------------------------------------------------------
+// NOTICIAS
+// ---------------------------------------------------------------
+
+enum CategoriaNoticia {
+  COMUNIDAD
+  INVESTIGACION
+  EDUCACION
+  EVENTOS
+  INNOVACION
+}
+
+enum EstadoPublicacion {
+  BORRADOR
+  PUBLICADA
+}
+
+model Noticia {
+  id          String            @id @default(cuid())
+  slug        String            @unique
+  titulo      String
+  resumen     String
+  contenidoMd String            // cuerpo en Markdown
+  categoria   CategoriaNoticia
+  autor       String            // ej. "Comité de Comunidad"
+  portadaUrl  String?
+  hashtags    String[]
+  estado      EstadoPublicacion @default(BORRADOR)
+  publicadaEn DateTime?
+  creadoEn    DateTime          @default(now())
+  actualizadoEn DateTime        @updatedAt
+
+  @@index([estado, publicadaEn])
+  @@index([categoria])
+}
+
+// ---------------------------------------------------------------
+// EVENTOS
+// ---------------------------------------------------------------
+
+enum TipoEvento {
+  WORKSHOP
+  CHARLA
+  HACKATON
+  CONGRESO
+  NETWORKING
+  VISITA
+  COMPETENCIA
+  OTRO
+}
+
+enum ModalidadEvento {
+  PRESENCIAL
+  VIRTUAL
+  HIBRIDO
+}
+
+// A quién está dirigido el evento
+enum AudienciaEvento {
+  MIEMBROS
+  COMUNIDAD_PUCP
+  PUBLICO
+}
+
+model Evento {
+  id             String            @id @default(cuid())
+  slug           String            @unique
+  titulo         String
+  descripcion    String
+  tipo           TipoEvento
+  lugar          String?
+  modalidad      ModalidadEvento?
+  audiencia      AudienciaEvento?
+  inicio         DateTime
+  fin            DateTime?
+  // Texto de fecha cuando no hay día exacto (ej. "Mayo"); reemplaza a la fecha en pantalla.
+  // La hora 00:00 (Lima) significa "sin hora" y no se muestra.
+  fechaTexto     String?
+  imagenUrl      String?        // dirección https o ruta del sitio (ej. /eventos/foto.webp)
+  enlaceExterno  String?           // inscripción u otra página
+  estado         EstadoPublicacion @default(BORRADOR)
+  creadoEn       DateTime          @default(now())
+
+  @@index([estado, inicio])
+}
+
+// ---------------------------------------------------------------
+// TIENDA (permanente, organizada por campañas)
+// ---------------------------------------------------------------
+
+model Campana {
+  id            String     @id @default(cuid())
+  slug          String     @unique
+  nombre        String
+  descripcion   String?
+  ventaDesde    DateTime
+  ventaHasta    DateTime
+  fechaEntrega  DateTime?
+  zonaEntrega   String?    // ej. "Campus PUCP"
+  activa        Boolean    @default(false)
+  productos     Producto[]
+  pedidos       Pedido[]
+}
+
+enum TipoProducto {
+  PRINCIPAL  // paquetes base que se eligen primero
+  EXTRA      // complementos con cantidad
+}
+
+model Producto {
+  id          String        @id @default(cuid())
+  campanaId   String
+  campana     Campana       @relation(fields: [campanaId], references: [id])
+  slug        String
+  nombre      String
+  descripcion String
+  tipo        TipoProducto
+  precio      Decimal       @db.Decimal(10, 2)
+  imagenUrl   String?
+  modelo3dUrl String?       // visor 3D opcional
+  videoUrl    String?
+  stock       Int?          // null = sin límite
+  requiereFoto Boolean      @default(false) // el mensaje de WhatsApp pide adjuntar la foto en el chat (ej. "ramo especial")
+  orden       Int           @default(0)
+  activo      Boolean       @default(true)
+  items       PedidoItem[]
+
+  @@unique([campanaId, slug])
+}
+
+enum MetodoPago {
+  YAPE
+  PLIN
+  BCP
+  LEMON
+  CONTRAENTREGA
+}
+
+enum EstadoPago {
+  PENDIENTE
+  ADELANTO_RECIBIDO
+  PAGADO
+  REEMBOLSADO
+}
+
+enum EstadoPedido {
+  NUEVO
+  CONFIRMADO
+  EN_PREPARACION
+  ENTREGADO
+  CANCELADO
+}
+
+model Pedido {
+  id               String       @id @default(cuid())
+  codigo           String       @unique // código corto para el cliente, ej. "GIR-4821"
+  campanaId        String
+  campana          Campana      @relation(fields: [campanaId], references: [id])
+  // Cliente (sin cuenta)
+  nombreCliente    String
+  correo           String?
+  telefono         String
+  // Entrega
+  ubicacionEntrega String       // lugar dentro del campus
+  fechaEntrega     DateTime?
+  // Personalización
+  dedicatoria      String?
+  notaDigital      String?
+  // La foto del ramo (si el producto la pide) y el comprobante de pago se envían
+  // por el chat de WhatsApp; no se suben ni se guardan en el sitio.
+  // Pago
+  metodoPago       MetodoPago
+  estadoPago       EstadoPago   @default(PENDIENTE)
+  total            Decimal      @db.Decimal(10, 2)
+  // Estado y trazabilidad
+  estado           EstadoPedido @default(NUEVO)
+  notasInternas    String?
+  creadoEn         DateTime     @default(now())
+  actualizadoEn    DateTime     @updatedAt
+  items            PedidoItem[]
+
+  @@index([campanaId, estado])
+  @@index([estadoPago])
+  @@index([creadoEn])
+}
+
+model PedidoItem {
+  id             String   @id @default(cuid())
+  pedidoId       String
+  pedido         Pedido   @relation(fields: [pedidoId], references: [id], onDelete: Cascade)
+  productoId     String
+  producto       Producto @relation(fields: [productoId], references: [id])
+  // Se guarda una copia para que cambiar el catálogo no altere pedidos pasados
+  nombreProducto String
+  precioUnitario Decimal  @db.Decimal(10, 2)
+  cantidad       Int
+
+  @@index([pedidoId])
+}
