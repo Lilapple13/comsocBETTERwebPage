@@ -49,9 +49,12 @@ export default async function Inicio() {
     <>
       {/* ═══ Portada ═══ */}
       <section className="relative overflow-hidden">
-        {/* Gradiente radial sutil de acento detrás del héroe */}
+        {/* Resplandor radial detrás del héroe — evoca el punto de contacto entre yemas */}
         <div className="pointer-events-none absolute inset-0 -z-10" aria-hidden="true">
-          <div className="absolute left-1/2 top-1/3 h-[600px] w-[600px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-acento/[0.03] blur-[120px]" />
+          {/* halo grande difuso */}
+          <div className="absolute left-1/2 top-[42%] h-[700px] w-[700px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-acento/[0.07] blur-[140px]" />
+          {/* halo concentrado en el centro de la animación */}
+          <div className="absolute left-1/2 top-[42%] h-[280px] w-[280px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-acento/[0.12] blur-[60px]" />
         </div>
         <div className="contenedor flex flex-col items-center pt-20 text-center md:pt-28">
           <p className="etiqueta mb-8">

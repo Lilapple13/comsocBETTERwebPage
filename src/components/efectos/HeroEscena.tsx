@@ -1,33 +1,35 @@
 "use client";
 
-// Carga la escena 3D solo en el navegador, la pausa cuando no se ve y no la
-// muestra si no hay WebGL (la página funciona igual sin ella).
-import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
-import { useMovimientoReducido, usePantallaChica, useWebGL } from "./preferencias";
+// HeroEscena.tsx — Integra las manos SVG (ManosAdanDios) en el hero.
+// SVG puro, estático, sin Three.js ni canvas. Se muestra solo si el
+// componente entra en el viewport (IntersectionObserver para lazy-mount).
 
-const HeroManos = dynamic(() => import("./HeroManos"), { ssr: false });
+import { useEffect, useRef, useState } from "react";
+import ManosAdanDios from "./ManosAdanDios";
 
 export function HeroEscena({ className = "" }: { className?: string }) {
-  const caja = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(true);
-  const reducido = useMovimientoReducido();
-  const chica = usePantallaChica();
-  const webgl = useWebGL();
+  const cajaRef = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const el = caja.current;
+    const el = cajaRef.current;
     if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), {
-      rootMargin: "100px",
-    });
+    const obs = new IntersectionObserver(
+      ([entry]) => { if (entry.isIntersecting) setVisible(true); },
+      { rootMargin: "200px" },
+    );
     obs.observe(el);
     return () => obs.disconnect();
   }, []);
 
   return (
-    <div ref={caja} className={`relative ${className}`} aria-hidden="true">
-      {webgl && <HeroManos pausada={!visible} quieto={reducido} liviana={chica} />}
+    <div
+      ref={cajaRef}
+      className={`relative flex items-center justify-center ${className}`}
+    >
+      {visible && (
+        <ManosAdanDios className="h-full w-full" />
+      )}
     </div>
   );
 }
