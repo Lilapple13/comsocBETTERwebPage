@@ -1,6 +1,6 @@
 "use client";
 
-// Titular que entra palabra por palabra (SplitText de GSAP).
+// Titular que entra letra por letra y palabra por palabra (SplitText de GSAP).
 import { useRef } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
@@ -28,18 +28,26 @@ export function TituloHero({
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         let division: SplitText | undefined;
         let cancelado = false;
-        document.fonts.ready.then(() => {
-          if (cancelado) return;
-          division = SplitText.create(el, { type: "words" });
-          gsap.from(division.words, {
+
+        const animar = () => {
+          if (cancelado || !el) return;
+          division = SplitText.create(el, { type: "words,chars" });
+          gsap.from(division.chars, {
             autoAlpha: 0,
             yPercent: 45,
-            duration: 0.9,
+            duration: 0.8,
             ease: "power4.out",
-            stagger: 0.07,
+            stagger: 0.02,
             delay: 0.15,
           });
-        });
+        };
+
+        if (typeof document !== "undefined" && document.fonts?.ready) {
+          document.fonts.ready.then(animar).catch(animar);
+        } else {
+          animar();
+        }
+
         return () => {
           cancelado = true;
           division?.revert();

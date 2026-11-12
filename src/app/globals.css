@@ -153,6 +153,7 @@
 
   /* ── Botones — esquinas de 4 px, un solo glow en el sistema ── */
   .boton {
+    position: relative;
     display: inline-flex;
     min-height: 2.75rem;
     align-items: center;
@@ -167,51 +168,61 @@
     text-transform: uppercase;
     text-decoration: none;
     cursor: pointer;
+    overflow: hidden;
+    user-select: none;
     transition:
-      background-color 0.25s ease,
-      color 0.25s ease,
-      box-shadow 0.25s ease,
-      border-color 0.25s ease,
-      transform 0.2s ease;
+      background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .boton:active {
-    transform: scale(0.97);
+    transform: scale(0.96);
   }
 
   /* CTA primario: relleno cian con glow — la ÚNICA sombra cromática del sitio */
   .boton-primario,
   .boton-claro {
     background: var(--color-acento);
-    color: #000;
+    color: #000000;
     font-weight: 600;
+    border: 1px solid transparent;
     box-shadow: 0 0 12px 0 rgb(0 163 224 / 0.45);
   }
   .boton-primario:hover,
   .boton-claro:hover {
-    background: #fff;
-    box-shadow: 0 0 20px 0 rgb(0 163 224 / 0.6);
+    background: #ffffff;
+    color: #000000;
+    border-color: #ffffff;
+    box-shadow: 0 0 24px 0 rgb(0 163 224 / 0.65), 0 0 8px 0 rgb(255 255 255 / 0.8);
   }
 
   /* Botón borde: contorno cian, fondo transparente */
   .boton-borde {
+    background: transparent;
     border: 1px solid var(--color-acento);
     color: var(--color-acento);
     box-shadow: 0 0 8px 0 rgb(0 163 224 / 0.2);
   }
   .boton-borde:hover {
     background: var(--color-acento);
-    color: #000;
-    box-shadow: 0 0 14px 0 rgb(0 163 224 / 0.45);
+    color: #000000;
+    border-color: var(--color-acento);
+    box-shadow: 0 0 18px 0 rgb(0 163 224 / 0.55);
   }
 
   /* ── Flechas de enlace ── */
   .flecha {
     display: inline-flex;
     flex: none;
-    transition: transform 0.25s ease;
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), color 0.25s ease;
   }
-  a:hover > .flecha {
+  a:hover > .flecha,
+  a:hover .flecha,
+  button:hover .flecha {
     transform: translateX(4px);
+    color: var(--color-acento);
   }
 
   /* ── Enlaces subrayados ── */
@@ -290,12 +301,47 @@
     border-radius: 0;
     background: var(--color-hielo);
     transition:
-      border-color 0.3s ease,
-      background-color 0.3s ease;
+      border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .tarjeta:hover,
   .tarjeta:focus-within {
-    border-color: var(--color-linea-fuerte);
+    border-color: var(--color-linea-hover);
+    background: var(--color-panel);
+  }
+
+  /* ── Tarjeta con Spotlight (resplandor de cursor estilo terminal clasificada) ── */
+  .tarjeta-spotlight {
+    position: relative;
+    border: 1px solid var(--color-linea);
+    border-radius: 0;
+    background: var(--color-hielo);
+    overflow: hidden;
+    transition:
+      border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .tarjeta-spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: var(--spotlight-opacity, 0);
+    background: radial-gradient(
+      480px circle at var(--mx, -999px) var(--my, -999px),
+      rgb(0 163 224 / 0.12),
+      transparent 70%
+    );
+    transition: opacity 0.3s ease;
+    z-index: 0;
+  }
+  .tarjeta-spotlight > * {
+    position: relative;
+    z-index: 1;
+  }
+  .tarjeta-spotlight:hover,
+  .tarjeta-spotlight:focus-within {
+    border-color: var(--color-linea-hover);
     background: var(--color-panel);
   }
 
@@ -310,13 +356,23 @@
     font-size: 0.8125rem;
     line-height: 1.55;
     color: var(--color-tinta);
-    transition: border-color 0.25s ease;
+    transition:
+      border-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      box-shadow 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+      transform 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .panel-codigo .tk {
     color: var(--color-acento);
+    transition: text-shadow 0.25s ease;
   }
   a.panel-codigo:hover {
     border-color: var(--color-acento);
+    background: var(--color-elevado);
+    box-shadow: 0 0 14px 0 rgb(0 163 224 / 0.18);
+  }
+  a.panel-codigo:hover .tk {
+    text-shadow: 0 0 8px rgb(0 163 224 / 0.8);
   }
 
   /* ── Pastilla de estado — borde cian, radius full ── */
@@ -341,6 +397,48 @@
     box-shadow:
       0 0 14px 0 rgb(0 163 224 / 0.45),
       0 0 40px 0 rgb(0 163 224 / 0.15);
+  }
+
+  /* ── Acordeón suave para FAQ — expansión con micro-desplazamiento ── */
+  details summary {
+    user-select: none;
+    transition: color 0.25s ease;
+  }
+  details summary:hover {
+    color: var(--color-acento);
+  }
+  details[open] summary {
+    color: var(--color-tiza);
+  }
+  details[open] p {
+    animation: faq-expandir 0.35s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes faq-expandir {
+    from {
+      opacity: 0;
+      transform: translateY(-8px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  /* ── Animación para el menú móvil desplegable ── */
+  .menu-movil-animado {
+    animation: menu-desplegar 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+  }
+
+  @keyframes menu-desplegar {
+    from {
+      opacity: 0;
+      transform: translateY(-10px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
   }
 }
 

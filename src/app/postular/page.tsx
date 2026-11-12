@@ -6,6 +6,7 @@ import { FormularioPostulacion } from "@/components/FormularioPostulacion";
 import { PROCESO } from "@/content/home";
 import { getAreas, getConvocatoriaAbierta } from "@/lib/data";
 import { claveSitio } from "@/lib/turnstile";
+import { Reveal } from "@/components/efectos/Reveal";
 
 export const metadata: Metadata = {
   title: "Postular",
@@ -29,10 +30,12 @@ export default async function Postular({
 
   return (
     <>
-      <PageHeader
-        titulo="Postular al capítulo"
-        texto="Elige un área, completa el formulario y, si tu postulación avanza, coordinamos una entrevista."
-      />
+      <Reveal>
+        <PageHeader
+          titulo="Postular al capítulo"
+          texto="Elige un área, completa el formulario y, si tu postulación avanza, coordinamos una entrevista."
+        />
+      </Reveal>
       <section className="py-16 md:py-24">
         <div className="contenedor grid gap-12 md:grid-cols-12">
           <div className="md:col-span-7">
@@ -90,7 +93,7 @@ export default async function Postular({
         </div>
       </section>
       {convocatoria && (
-        <section id="formulario" className="scroll-mt-4 border-t border-linea-fuerte bg-hielo py-16 md:py-24">
+        <Reveal><section id="formulario" className="scroll-mt-4 border-t border-linea-fuerte bg-hielo py-16 md:py-24">
           <div className="contenedor grid gap-10 md:grid-cols-12">
             <div className="md:col-span-4">
               <h2 className="titulo">Formulario</h2>
@@ -112,7 +115,7 @@ export default async function Postular({
               )}
             </div>
           </div>
-        </section>
+        </section></Reveal>
       )}
     </>
   );

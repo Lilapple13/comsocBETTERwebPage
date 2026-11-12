@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
+import { Reveal } from "@/components/efectos/Reveal";
 import { getEventos } from "@/lib/data";
 import { formatearHora, formatearRango, isoFecha, tieneHora } from "@/lib/format";
 import { AUDIENCIAS, MODALIDADES, TIPOS_EVENTO, type Evento } from "@/lib/types";
@@ -24,9 +25,9 @@ function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean 
   const conHora = !evento.fechaTexto && tieneHora(evento.inicio);
 
   return (
-    <li className="grid gap-4 border-b border-linea py-6 transition-colors hover:bg-hielo/50 md:grid-cols-12 md:gap-8">
+    <li className="group grid gap-4 border-b border-linea py-6 transition-all duration-300 hover:bg-hielo/50 md:grid-cols-12 md:gap-8">
       <div className="text-sm text-humo md:col-span-3">
-        <time dateTime={isoFecha(evento.inicio)} className="block font-bold text-tiza">
+        <time dateTime={isoFecha(evento.inicio)} className="block font-bold text-tiza transition-colors duration-300 group-hover:text-acento">
           {fecha}
         </time>
         {conHora && (
@@ -37,7 +38,7 @@ function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean 
         )}
       </div>
       <div className="md:col-span-6">
-        <h3 className="nombre text-2xl">{evento.titulo}</h3>
+        <h3 className="nombre text-2xl transition-colors duration-300 group-hover:text-acento">{evento.titulo}</h3>
         <p className="mt-1 text-sm font-bold">
           {etiquetas.join(" · ")}
           {evento.lugar ? ` · ${evento.lugar}` : ""}
@@ -67,7 +68,7 @@ function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean 
             src={evento.imagenUrl}
             alt={`Imagen del evento ${evento.titulo}`}
             loading="lazy"
-            className="aspect-[16/10] w-full max-w-sm border border-linea-fuerte object-cover md:max-w-none"
+            className="aspect-[16/10] w-full max-w-sm border border-linea-fuerte object-cover transition-all duration-300 group-hover:border-acento/40 md:max-w-none"
           />
         </div>
       )}
@@ -88,7 +89,7 @@ export default async function Eventos() {
       <section className="py-16 md:py-24">
         <div className="contenedor">
           {vacio ? (
-            <div className="max-w-[56ch]">
+            <Reveal className="max-w-[56ch]">
               <h2 className="titulo">Estamos armando la agenda</h2>
               <p className="mt-4 text-xl text-hueso/80">
                 Todavía no hay eventos publicados. Cuando tengamos fechas, las
@@ -97,31 +98,37 @@ export default async function Eventos() {
               <Link href="/noticias" className="boton boton-primario mt-6">
                 Leer las noticias
               </Link>
-            </div>
+            </Reveal>
           ) : (
             <div className="space-y-14">
               <div>
-                <h2 className="titulo">Próximos eventos</h2>
+                <Reveal>
+                  <h2 className="titulo">Próximos eventos</h2>
+                </Reveal>
                 {proximos.length > 0 ? (
-                  <ul className="mt-8 border-t border-linea-fuerte">
+                  <Reveal como="ul" hijos className="mt-8 border-t border-linea-fuerte" retraso={0.08}>
                     {proximos.map((e) => (
                       <EventoFila key={e.id} evento={e} terminado={false} />
                     ))}
-                  </ul>
+                  </Reveal>
                 ) : (
-                  <p className="mt-4 text-hueso/80">
-                    No hay eventos programados por ahora.
-                  </p>
+                  <Reveal retraso={0.08}>
+                    <p className="mt-4 text-hueso/80">
+                      No hay eventos programados por ahora.
+                    </p>
+                  </Reveal>
                 )}
               </div>
               {pasados.length > 0 && (
                 <div>
-                  <h2 className="titulo">Eventos anteriores</h2>
-                  <ul className="mt-8 border-t border-linea-fuerte">
+                  <Reveal>
+                    <h2 className="titulo">Eventos anteriores</h2>
+                  </Reveal>
+                  <Reveal como="ul" hijos className="mt-8 border-t border-linea-fuerte" retraso={0.08}>
                     {pasados.map((e) => (
                       <EventoFila key={e.id} evento={e} terminado />
                     ))}
-                  </ul>
+                  </Reveal>
                 </div>
               )}
             </div>

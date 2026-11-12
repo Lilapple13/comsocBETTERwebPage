@@ -5,6 +5,7 @@ import ReactMarkdown from "react-markdown";
 import { getNoticia } from "@/lib/data";
 import { formatearFecha, isoFecha } from "@/lib/format";
 import { CATEGORIAS } from "@/lib/types";
+import { Reveal } from "@/components/efectos/Reveal";
 
 export const dynamic = "force-dynamic";
 
@@ -27,34 +28,40 @@ export default async function NoticiaPagina({ params }: Props) {
       <article>
         <header className="border-b border-linea-fuerte">
           <div className="contenedor py-14 md:py-20">
-            <Link href="/noticias" className="enlace font-bold">
-              Volver a noticias
-            </Link>
-            <p className="mt-8 text-humo">
-              <span className="font-bold text-tiza">
-                {CATEGORIAS[noticia.categoria]}
-              </span>
-              {noticia.publicadaEn && (
-                <>
-                  {" · "}
-                  <time dateTime={isoFecha(noticia.publicadaEn)}>
-                    {formatearFecha(noticia.publicadaEn)}
-                  </time>
-                </>
-              )}
-              {" · "}
-              {noticia.autor}
-            </p>
-            <h1 className="titular mt-4 max-w-[20ch] text-[clamp(2rem,1rem+3.6vw,4rem)]">
-              {noticia.titulo}
-            </h1>
-            <p className="mt-6 max-w-[56ch] text-xl text-hueso/80">
-              {noticia.resumen}
-            </p>
+            {/* Volver con efecto flecha */}
+            <Reveal>
+              <Link href="/noticias" className="enlace flecha font-bold">
+                ← Volver a noticias
+              </Link>
+            </Reveal>
+            {/* Metadatos y título con entrada staggered */}
+            <Reveal retraso={0.08}>
+              <p className="mt-8 text-humo">
+                <span className="font-bold text-tiza">
+                  {CATEGORIAS[noticia.categoria]}
+                </span>
+                {noticia.publicadaEn && (
+                  <>
+                    {" · "}
+                    <time dateTime={isoFecha(noticia.publicadaEn)}>
+                      {formatearFecha(noticia.publicadaEn)}
+                    </time>
+                  </>
+                )}
+                {" · "}
+                {noticia.autor}
+              </p>
+              <h1 className="titular mt-4 max-w-[20ch] text-[clamp(2rem,1rem+3.6vw,4rem)]">
+                {noticia.titulo}
+              </h1>
+              <p className="mt-6 max-w-[56ch] text-xl text-hueso/80">
+                {noticia.resumen}
+              </p>
+            </Reveal>
           </div>
         </header>
 
-        <div className="contenedor py-14 md:py-20">
+        <Reveal className="contenedor py-14 md:py-20" retraso={0.12}>
           <div className="prosa prose prose-lg">
             <ReactMarkdown>{noticia.contenidoMd}</ReactMarkdown>
           </div>
@@ -63,10 +70,10 @@ export default async function NoticiaPagina({ params }: Props) {
               {noticia.hashtags.map((h) => `#${h}`).join(" ")}
             </p>
           )}
-        </div>
+        </Reveal>
       </article>
 
-      <section className="border-t border-linea-fuerte bg-hielo py-14 md:py-20">
+      <Reveal className="border-t border-linea-fuerte bg-hielo py-14 md:py-20" como="section">
         <div className="contenedor">
           <h2 className="titulo max-w-[20ch]">Súmate al capítulo</h2>
           <p className="mt-4 max-w-[52ch] text-hueso/80">
@@ -76,7 +83,7 @@ export default async function NoticiaPagina({ params }: Props) {
             Ver cómo postular
           </Link>
         </div>
-      </section>
+      </Reveal>
     </>
   );
 }

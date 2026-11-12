@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHeader } from "@/components/PageHeader";
 import { NoticiaFila } from "@/components/NoticiaFila";
+import { Reveal } from "@/components/efectos/Reveal";
 import { getNoticias } from "@/lib/data";
 import { CATEGORIAS, esCategoria, type CategoriaNoticia } from "@/lib/types";
 
@@ -35,39 +36,43 @@ export default async function Noticias({
       />
       <section className="py-16 md:py-24">
         <div className="contenedor">
-          <nav aria-label="Filtrar por categoría">
-            <ul className="flex flex-wrap gap-2">
-              <li>
-                <Link
-                  href="/noticias"
-                  className={chip(!categoria)}
-                  aria-current={!categoria ? "page" : undefined}
-                >
-                  Todas
-                </Link>
-              </li>
-              {categorias.map((c) => (
-                <li key={c}>
+          {/* Filtros de categoría con entrada escalonada */}
+          <Reveal>
+            <nav aria-label="Filtrar por categoría">
+              <ul className="flex flex-wrap gap-2">
+                <li>
                   <Link
-                    href={`/noticias?categoria=${c}`}
-                    className={chip(categoria === c)}
-                    aria-current={categoria === c ? "page" : undefined}
+                    href="/noticias"
+                    className={chip(!categoria)}
+                    aria-current={!categoria ? "page" : undefined}
                   >
-                    {CATEGORIAS[c]}
+                    Todas
                   </Link>
                 </li>
-              ))}
-            </ul>
-          </nav>
+                {categorias.map((c) => (
+                  <li key={c}>
+                    <Link
+                      href={`/noticias?categoria=${c}`}
+                      className={chip(categoria === c)}
+                      aria-current={categoria === c ? "page" : undefined}
+                    >
+                      {CATEGORIAS[c]}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          </Reveal>
 
           {noticias.length > 0 ? (
-            <ul className="mt-10 border-t border-linea-fuerte">
+            /* Cada fila de noticia aparece con stagger */
+            <Reveal como="ul" hijos className="mt-10 border-t border-linea-fuerte" retraso={0.1}>
               {noticias.map((n) => (
                 <NoticiaFila key={n.id} noticia={n} />
               ))}
-            </ul>
+            </Reveal>
           ) : (
-            <div className="mt-10">
+            <Reveal className="mt-10">
               <p className="text-xl">
                 {categoria
                   ? `Todavía no hay noticias de ${CATEGORIAS[categoria].toLowerCase()}.`
@@ -78,7 +83,7 @@ export default async function Noticias({
                   Ver todas las noticias
                 </Link>
               )}
-            </div>
+            </Reveal>
           )}
         </div>
       </section>

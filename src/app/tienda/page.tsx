@@ -5,6 +5,7 @@ import { TiendaCliente } from "@/components/TiendaCliente";
 import { formatearFecha } from "@/lib/format";
 import { getCampanaActiva } from "@/lib/tienda";
 import { claveSitio } from "@/lib/turnstile";
+import { Reveal } from "@/components/efectos/Reveal";
 
 export const metadata: Metadata = {
   title: "Tienda",
@@ -19,7 +20,7 @@ export default async function Tienda() {
   if (!campana) {
     return (
       <>
-        <PageHeader titulo="Tienda del capítulo" />
+        <Reveal><PageHeader titulo="Tienda del capítulo" /></Reveal>
         <section className="py-16 md:py-24">
           <div className="contenedor max-w-[56ch]">
             <h2 className="titulo">No hay una campaña abierta</h2>
@@ -36,15 +37,17 @@ export default async function Tienda() {
 
   return (
     <>
-      <PageHeader
-        titulo={campana.nombre}
-        texto={
-          campana.descripcion ??
-          `Pedidos hasta el ${formatearFecha(campana.ventaHasta)}.`
-        }
-      />
+      <Reveal>
+        <PageHeader
+          titulo={campana.nombre}
+          texto={
+            campana.descripcion ??
+            `Pedidos hasta el ${formatearFecha(campana.ventaHasta)}.`
+          }
+        />
+      </Reveal>
       <section className="py-16 md:py-24">
-        <div className="contenedor max-w-4xl">
+        <Reveal className="contenedor max-w-4xl">
           <p className="mb-10 text-hueso/80">
             Pedidos hasta el <strong>{formatearFecha(campana.ventaHasta)}</strong>.
             El pedido se confirma por WhatsApp.
@@ -54,7 +57,7 @@ export default async function Tienda() {
           ) : (
             <p className="font-bold">La tienda no está disponible por ahora. Vuelve a intentarlo en unos minutos.</p>
           )}
-        </div>
+        </Reveal>
       </section>
     </>
   );

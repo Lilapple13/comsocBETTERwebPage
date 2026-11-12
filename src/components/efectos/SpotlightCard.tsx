@@ -1,30 +1,48 @@
 "use client";
 
-// Tarjeta con resplandor que sigue al cursor.
-// Idea basada en "Spotlight Card" de React Bits (reactbits.dev, David Haz,
-// licencia MIT + Commons Clause), reescrita de forma ligera con variables CSS.
+// Tarjeta con resplandor que sigue al cursor (estilo terminal clasificada).
+// Revela una sutil iluminación radial en la superficie y escalón de borde
+// al desplazarse el ratón, respetando la sobriedad editorial de IEEE ComSoc.
 import { useRef, type ReactNode } from "react";
+
+interface Props {
+  children: ReactNode;
+  className?: string;
+  como?: "div" | "article" | "li";
+}
 
 export function SpotlightCard({
   children,
   className = "",
-}: {
-  children: ReactNode;
-  className?: string;
-}) {
-  const ref = useRef<HTMLDivElement>(null);
+  como = "div",
+}: Props) {
+  const ref = useRef<HTMLElement>(null);
 
-  const alMover = (e: React.PointerEvent<HTMLDivElement>) => {
+  const alMover = (e: React.PointerEvent<HTMLElement>) => {
     const el = ref.current;
     if (!el) return;
     const r = el.getBoundingClientRect();
     el.style.setProperty("--mx", `${e.clientX - r.left}px`);
     el.style.setProperty("--my", `${e.clientY - r.top}px`);
+    el.style.setProperty("--spotlight-opacity", "1");
   };
 
+  const alSalir = () => {
+    const el = ref.current;
+    if (!el) return;
+    el.style.setProperty("--spotlight-opacity", "0");
+  };
+
+  const Etiqueta = como as "div";
+
   return (
-    <div ref={ref} onPointerMove={alMover} className={`tarjeta ${className}`}>
+    <Etiqueta
+      ref={ref as React.RefObject<HTMLDivElement>}
+      onPointerMove={alMover}
+      onPointerLeave={alSalir}
+      className={`tarjeta-spotlight ${className}`}
+    >
       {children}
-    </div>
+    </Etiqueta>
   );
 }

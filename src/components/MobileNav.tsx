@@ -39,14 +39,14 @@ export function MobileNav({ enlaces }: Props) {
         <nav
           id="menu-movil"
           aria-label="Principal"
-          className="absolute inset-x-0 top-full z-40 border-b border-linea bg-vacio/95 backdrop-blur-md"
+          className="menu-movil-animado absolute inset-x-0 top-full z-40 border-b border-linea-fuerte bg-papel/95 shadow-2xl backdrop-blur-md"
         >
           <ul className="contenedor flex flex-col py-2">
             {enlaces.map((e) => (
               <li key={e.href} className="border-b border-linea last:border-0">
                 <Link
                   href={e.href}
-                  className="block py-4 font-serif text-3xl tracking-tight text-tiza transition-colors hover:text-acento"
+                  className="block py-4 font-serif text-3xl tracking-tight text-tiza transition-all duration-200 hover:translate-x-2 hover:text-acento"
                   onClick={() => setAbiertoEn(null)}
                 >
                   {e.nombre}
