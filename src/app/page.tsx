@@ -221,15 +221,8 @@ export default async function Inicio() {
                     className="group flex items-center gap-3 sm:gap-4 !border-0 p-4 sm:p-5 transition-colors"
                   >
                     {a.logo && (
-                      <span className="flex h-10 w-20 sm:h-11 sm:w-24 shrink-0 items-center justify-center rounded bg-white/95 p-1.5">
-                        {/* eslint-disable-next-line @next/next/no-img-element */}
-                        <img
-                          src={a.logo}
-                          alt=""
-                          loading="lazy"
-                          className="max-h-full max-w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                        />
-                      </span>
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img src={a.logo} alt="" loading="lazy" className="h-8 sm:h-10 w-auto max-w-20 sm:max-w-24 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105" />
                     )}
                     <span>
                       <span className="block text-base sm:text-lg font-medium text-tiza transition-colors duration-200 group-hover:text-acento">{a.nombre}</span>

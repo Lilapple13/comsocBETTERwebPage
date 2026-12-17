@@ -75,18 +75,18 @@ export const LOGROS = [
 // Aliados y colaboradores. Cuando tengas los logos originales (PNG transparente o SVG),
 // ponlos en public/aliados/ y agrega `logo: "/aliados/archivo.svg"`.
 export const ALIADOS: readonly { nombre: string; detalle?: string; logo?: string }[] = [
-  { nombre: "Municipalidad de San Miguel", logo: "/aliados/municipalidad-san-miguel.png" },
+  { nombre: "Municipalidad de San Miguel" },
   { nombre: "MMJ Smart Electronics", logo: "/aliados/mmj-smart-electronics.png" },
   { nombre: "Comred", detalle: "Redes y telecomunicaciones", logo: "/aliados/comred.png" },
   { nombre: "HugoTech", detalle: "Bienestar y habilidades blandas", logo: "/aliados/hugotech.png" },
   { nombre: "AITEL", detalle: "Siempre Fibra", logo: "/aliados/aitel.png" },
   { nombre: "Perú Hub Digital Universitario", logo: "/aliados/peru-hub-digital.png" },
   { nombre: "STEM Futuras", detalle: "Impulsando el talento del futuro", logo: "/aliados/stem-futuras.png" },
-  { nombre: "OverPwnZ", detalle: "Comunidad de ciberseguridad", logo: "/aliados/overpwnz.png" },
+  { nombre: "OverPwnZ", detalle: "Comunidad de ciberseguridad" },
   { nombre: "IEEE ComSoc UPC", detalle: "Universidad Peruana de Ciencias Aplicadas", logo: "/aliados/ieee-comsoc-upc.png" },
   { nombre: "IEEE EMBS PUCP", detalle: "Engineering in Medicine and Biology Society", logo: "/aliados/ieee-embs-pucp.png" },
   { nombre: "IEEE Computer Society PUCP", logo: "/aliados/ieee-computer-society-pucp.png" },
-  { nombre: "IEEE MTT-S PUCP", detalle: "Microwave Theory and Technology Society", logo: "/aliados/ieee-mtt-s-pucp.png" },
+  { nombre: "IEEE MTT-S PUCP", detalle: "Microwave Theory and Technology Society" },
   { nombre: "IEEE Education Society", logo: "/aliados/ieee-education-society.png" },
   { nombre: "GEMRA PUCP", logo: "/aliados/gemra-pucp.png" },
 ];
