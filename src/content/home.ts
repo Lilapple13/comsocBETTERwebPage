@@ -41,10 +41,30 @@ export const QUE_HACEMOS = {
   ],
 };
 
-// Pendiente de definir junto con las áreas. Mientras esté vacío, la sección
-// "¿Qué quieres lograr?" no se muestra. Cada objetivo lleva al área donde se
-// puede lograr (slug de Area): { texto: "...", area: "slug" }.
-export const OBJETIVOS: readonly { texto: string; area?: string }[] = [];
+// Objetivos alineados con las 5 áreas actuales del capítulo. Cada objetivo
+// lleva al área donde se puede lograr (slug de Area): { texto: "...", area: "slug" }.
+export const OBJETIVOS: readonly { texto: string; area?: string }[] = [
+  {
+    texto: "Planificar y ejecutar talleres, ponencias y eventos tecnológicos de alto impacto.",
+    area: "gestion",
+  },
+  {
+    texto: "Conectar con empresas, organizaciones y aliados estratégicos en el ecosistema TIC.",
+    area: "relaciones-publicas",
+  },
+  {
+    texto: "Crear contenido visual, audiovisual y divulgación en redes sociales sobre tecnología.",
+    area: "marketing",
+  },
+  {
+    texto: "Impulsar el bienestar, la integración y el desarrollo de habilidades en la comunidad.",
+    area: "recursos-humanos",
+  },
+  {
+    texto: "Investigar y desarrollar proyectos tecnológicos en telecomunicaciones, redes, cloud y ciberseguridad.",
+    area: "proyectos",
+  },
+];
 
 // Reconocimientos del capítulo.
 export const LOGROS = [
@@ -52,18 +72,23 @@ export const LOGROS = [
   { titulo: "Capítulo Estudiantil Ejemplar", otorgadoPor: "IEEE Perú", anio: 2025 },
 ] as const;
 
-// Aliados. Cuando tengas los logos originales (PNG transparente o SVG),
+// Aliados y colaboradores. Cuando tengas los logos originales (PNG transparente o SVG),
 // ponlos en public/aliados/ y agrega `logo: "/aliados/archivo.svg"`.
 export const ALIADOS: readonly { nombre: string; detalle?: string; logo?: string }[] = [
-  { nombre: "Municipalidad de San Miguel" },
-  { nombre: "MMJ Smart Electronics" },
-  { nombre: "STEM Futuras", detalle: "Impulsando el talento del futuro" },
-  { nombre: "Comred", detalle: "Redes y telecomunicaciones" },
-  { nombre: "IEEE ComSoc UPC", detalle: "Universidad Peruana de Ciencias Aplicadas" },
-  { nombre: "IEEE EMBS PUCP", detalle: "Engineering in Medicine and Biology Society" },
-  { nombre: "IEEE Education Society UPC", detalle: "Universidad Peruana de Ciencias Aplicadas" },
-  { nombre: "IEEE Computer Society PUCP" },
-  { nombre: "GEMRA" },
+  { nombre: "Municipalidad de San Miguel", logo: "/aliados/municipalidad-san-miguel.png" },
+  { nombre: "MMJ Smart Electronics", logo: "/aliados/mmj-smart-electronics.png" },
+  { nombre: "Comred", detalle: "Redes y telecomunicaciones", logo: "/aliados/comred.png" },
+  { nombre: "HugoTech", detalle: "Bienestar y habilidades blandas", logo: "/aliados/hugotech.png" },
+  { nombre: "AITEL", detalle: "Siempre Fibra", logo: "/aliados/aitel.png" },
+  { nombre: "Perú Hub Digital Universitario", logo: "/aliados/peru-hub-digital.png" },
+  { nombre: "STEM Futuras", detalle: "Impulsando el talento del futuro", logo: "/aliados/stem-futuras.png" },
+  { nombre: "OverPwnZ", detalle: "Comunidad de ciberseguridad", logo: "/aliados/overpwnz.png" },
+  { nombre: "IEEE ComSoc UPC", detalle: "Universidad Peruana de Ciencias Aplicadas", logo: "/aliados/ieee-comsoc-upc.png" },
+  { nombre: "IEEE EMBS PUCP", detalle: "Engineering in Medicine and Biology Society", logo: "/aliados/ieee-embs-pucp.png" },
+  { nombre: "IEEE Computer Society PUCP", logo: "/aliados/ieee-computer-society-pucp.png" },
+  { nombre: "IEEE MTT-S PUCP", detalle: "Microwave Theory and Technology Society", logo: "/aliados/ieee-mtt-s-pucp.png" },
+  { nombre: "IEEE Education Society", logo: "/aliados/ieee-education-society.png" },
+  { nombre: "GEMRA PUCP", logo: "/aliados/gemra-pucp.png" },
 ];
 
 export const PROCESO = {
@@ -85,15 +110,46 @@ export const PROCESO = {
   ],
 };
 
-// Pendiente de definir. Reemplaza estos marcadores por las preguntas reales.
 export const FAQ = [
   {
-    pregunta: "[Pregunta frecuente 1: por definir]",
-    respuesta: "[Respuesta: por definir.]",
+    pregunta: "¿Tengo que estudiar Telecomunicaciones?",
+    respuesta:
+      "No. Somos un capítulo interdisciplinario: hay miembros de Informática, Electrónica, Mecatrónica, Gestión, Derecho, Diseño y más.",
   },
   {
-    pregunta: "[Pregunta frecuente 2: por definir]",
-    respuesta: "[Respuesta: por definir.]",
+    pregunta: "¿Necesito experiencia previa?",
+    respuesta:
+      "No. Valoramos sobre todo tus ganas de aprender; cada área te enseña sus herramientas en el camino.",
+  },
+  {
+    pregunta: "¿Cómo puedo entrar?",
+    respuesta:
+      "Postulando en una convocatoria: resuelves un reto corto de tu área (1 a 1.5 h) y luego tienes una entrevista con RR.HH.",
+  },
+  {
+    pregunta: "¿Cuánto tiempo me tomará?",
+    respuesta:
+      "Depende del área; como referencia, Marketing pide de 2 a 4 horas por semana. RR.HH. vela por que la carga sea manejable.",
+  },
+  {
+    pregunta: "¿Cómo se organiza el trabajo?",
+    respuesta:
+      "Con reuniones quincenales por área y entregas cortas en el Google Classroom de tu área, con fechas acordadas.",
+  },
+  {
+    pregunta: "¿Puedo cambiarme de área?",
+    respuesta:
+      "Sí. RR.HH. abre un formulario interno de traslado; el cambio depende de los cupos de cada área.",
+  },
+  {
+    pregunta: "¿Recibo algún reconocimiento?",
+    respuesta:
+      "Sí: certificados, menciones en LinkedIn, merch de ComSoc y un certificado honorífico al cerrar tu etapa.",
+  },
+  {
+    pregunta: "¿Puedo proponer un evento o proyecto?",
+    respuesta:
+      "¡Claro! En Gestión puedes organizar tu propia actividad y en Proyectos puedes proponer temas para investigar.",
   },
 ];
 

@@ -6,6 +6,7 @@ const ENLACES: { href: string; nombre: string; permiso?: Permiso; titular?: bool
   { href: "/admin", nombre: "Resumen" },
   { href: "/admin/postulaciones", nombre: "Postulaciones", permiso: "POSTULACIONES" },
   { href: "/admin/convocatorias", nombre: "Convocatorias", permiso: "POSTULACIONES" },
+  { href: "/admin/areas", nombre: "Áreas", permiso: "POSTULACIONES" },
   { href: "/admin/noticias", nombre: "Noticias", permiso: "CONTENIDO" },
   { href: "/admin/eventos", nombre: "Eventos", permiso: "CONTENIDO" },
   { href: "/admin/pedidos", nombre: "Pedidos", permiso: "TIENDA" },
