@@ -17,6 +17,7 @@ function useMedia(consulta: string): boolean {
 
 export const useMovimientoReducido = () => useMedia("(prefers-reduced-motion: reduce)");
 export const usePantallaChica = () => useMedia("(max-width: 767px)");
+export const usePantallaMuyChica = () => useMedia("(max-width: 480px)");
 
 /** true si el navegador puede crear un contexto WebGL. */
 export function useWebGL(): boolean {

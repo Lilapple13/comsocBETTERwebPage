@@ -53,11 +53,13 @@ const RASTRO = 10; // puntos de la estela del mouse
 const FOCOS = 4; // zonas de brillo que aparecen sobre los nodos
 const FOV = 32;
 
+// Colores sincronizados con el design system (globals.css @theme)
+// Se pasan como uniforms a los shaders para consistencia visual
 const COLORES = {
-  hondo: "#0a3a6b",
-  ieee: "#00629b",
-  celeste: "#00a3e0",
-  claro: "#9fe0ff",
+  hondo: new THREE.Color("#0a3a6b"),   // var(--color-marino)
+  ieee: new THREE.Color("#00629b"),    // var(--color-azul)
+  celeste: new THREE.Color("#00a3e0"), // var(--color-acento) / var(--color-ultramar)
+  claro: new THREE.Color("#9fe0ff"),   // var(--color-turquesa) aclarado
 };
 
 function mulberry32(a: number) {
@@ -401,8 +403,10 @@ export class MotorManos {
   private tiempo = 0;
   private scrollSuave = 0;
   private movimiento = 1;
+  private readonly ultraLiviana: boolean;
 
-  constructor({ liviana }: { liviana: boolean }) {
+  constructor({ liviana, ultraLiviana = false }: { liviana: boolean; ultraLiviana?: boolean }) {
+    this.ultraLiviana = ultraLiviana;
     this.rastro = Array.from({ length: RASTRO }, () => new THREE.Vector3(99, 99, 0));
     this.U = {
       uTiempo: { value: 0 },
@@ -418,7 +422,7 @@ export class MotorManos {
       uResolucion: { value: new THREE.Vector2(1, 1) },
       uDpr: { value: 1 },
       uEscalaPx: { value: 500 },
-      uTasa: { value: 0.12 },
+      uTasa: { value: ultraLiviana ? 0.05 : 0.12 },
     };
 
     const aditivo = {
@@ -440,7 +444,8 @@ export class MotorManos {
     };
 
     const matMalla = mat(MALLA_VS, MALLA_FS);
-    this.matNodos = mat(NODOS_VS, NODOS_FS, { uTam: { value: liviana ? 0.05 : 0.042 } });
+    const tamNodos = ultraLiviana ? 0.06 : liviana ? 0.05 : 0.042;
+    this.matNodos = mat(NODOS_VS, NODOS_FS, { uTam: { value: tamNodos } });
     // Las cintas se mezclan con MAX: donde dos segmentos se solapan no se duplica el brillo.
     this.matTrazos = mat(TRAZOS_VS, TRAZOS_FS, {}, {
       blending: THREE.CustomBlending,
@@ -449,15 +454,15 @@ export class MotorManos {
     });
     this.matFrag = mat(FRAG_VS, FRAG_FS);
     this.matLuz = mat(LUZ_VS, LUZ_FS, { uLatido: { value: 0 } });
-    this.matPolvo = mat(POLVO_VS, POLVO_FS, { uTam: { value: 0.035 }, uOrbita: { value: 1 } });
-    this.matEstrellas = mat(POLVO_VS, POLVO_FS, { uTam: { value: 0.05 }, uOrbita: { value: 0 } });
+    this.matPolvo = mat(POLVO_VS, POLVO_FS, { uTam: { value: ultraLiviana ? 0.04 : 0.035 }, uOrbita: { value: 1 } });
+    this.matEstrellas = mat(POLVO_VS, POLVO_FS, { uTam: { value: ultraLiviana ? 0.06 : 0.05 }, uOrbita: { value: 0 } });
 
-    // Estrellas al fondo (dan escala y profundidad)
-    this.raiz.add(this.puntosSueltos(liviana ? 60 : 140, (r) => [
+    // Estrellas al fondo (dan escala y profundidad) - menos en ultra-liviano
+    this.raiz.add(this.puntosSueltos(ultraLiviana ? 25 : liviana ? 60 : 140, (r) => [
       (r() - 0.5) * 22, (r() - 0.5) * 8, -2.5 - r() * 5,
     ], this.matEstrellas));
 
-    MANOS.forEach((datos, i) => this.montarMano(datos, i === 0 ? -1 : 1, liviana, matMalla));
+    MANOS.forEach((datos, i) => this.montarMano(datos, i === 0 ? -1 : 1, liviana, ultraLiviana, matMalla));
 
     // Punto de luz entre los índices
     const centro = new THREE.Vector3().addVectors(this.manos[0].yema, this.manos[1].yema).multiplyScalar(0.5);
@@ -469,8 +474,8 @@ export class MotorManos {
     this.luz.renderOrder = 5;
     this.raiz.add(this.luz);
 
-    // Polvo de luz alrededor del punto central
-    const polvo = this.puntosSueltos(liviana ? 30 : 60, (r) => {
+    // Polvo de luz alrededor del punto central - menos en ultra-liviano
+    const polvo = this.puntosSueltos(ultraLiviana ? 15 : liviana ? 30 : 60, (r) => {
       const a = r() * Math.PI * 2;
       const rad = 0.15 + Math.pow(r(), 0.7) * 1.1;
       return [Math.cos(a) * rad * 1.4, Math.sin(a) * rad * 0.7, (r() - 0.5) * 0.8];
@@ -499,9 +504,9 @@ export class MotorManos {
     return puntos;
   }
 
-  private montarMano(d: DatosMano, lado: number, liviana: boolean, matMalla: THREE.ShaderMaterial) {
+  private montarMano(d: DatosMano, lado: number, liviana: boolean, ultraLiviana: boolean, matMalla: THREE.ShaderMaterial) {
     const r = mulberry32(lado > 0 ? 29 : 13);
-    const caras = liviana ? [d.frente] : [d.frente, d.dorso];
+    const caras = ultraLiviana ? [d.frente] : liviana ? [d.frente] : [d.frente, d.dorso];
 
     // Malla (líneas) y nodos de ambas caras en un solo buffer
     const pos: number[] = [];
@@ -575,7 +580,7 @@ export class MotorManos {
     // Fragmentos: triángulos del borde (3 aristas = 6 vértices cada uno)
     const f = d.fragmentos;
     const total = f.length / 9;
-    const usar = liviana ? Math.min(total, 70) : total;
+    const usar = ultraLiviana ? Math.min(total, 30) : liviana ? Math.min(total, 70) : total;
     const fP: number[] = [], fC: number[] = [], fD: number[] = [], fS: number[] = [];
     for (let k = 0; k < usar; k++) {
       const t = Math.floor((k * total) / usar) * 9;
@@ -638,7 +643,9 @@ export class MotorManos {
       cam.fov = FOV;
       cam.updateProjectionMatrix();
     }
-    cam.position.set(Math.sin(t * 0.13) * 0.12 * mov, 0.04 + Math.sin(t * 0.17) * 0.05 * mov, dist);
+    // Reducir movimiento de cámara en ultra-liviano
+    const camMov = mov * (this.ultraLiviana ? 0.3 : 1);
+    cam.position.set(Math.sin(t * 0.13) * 0.12 * camMov, 0.04 + Math.sin(t * 0.17) * 0.05 * camMov, dist);
     cam.lookAt(0, 0, 0);
 
     const U = this.U;
@@ -649,17 +656,23 @@ export class MotorManos {
     (U.uResolucion.value as THREE.Vector2).set(e.ancho * e.dpr, e.alto * e.dpr);
     U.uDpr.value = e.dpr;
     U.uEscalaPx.value = (e.alto * e.dpr) / (2 * tanMitad);
-    U.uTasa.value = 0.1 + 0.75 * sc;
+    U.uTasa.value = this.ultraLiviana ? 0.05 : (0.1 + 0.75 * sc);
 
     // Manos: se mecen sobre la yema y se acercan con el scroll
     for (const m of this.manos) {
       const fase = m.lado > 0 ? 1.7 : 0;
       const separacion = (0.05 * (1 - sc) + 0.01) * mov;
-      m.pivote.position.set(m.yema.x + m.lado * separacion, m.yema.y + Math.sin(t * 0.5 + fase) * 0.025 * mov, m.yema.z);
+      // Reducir balanceo en ultra-liviano
+      const balanceoFactor = this.ultraLiviana ? 0.2 : 1;
+      m.pivote.position.set(
+        m.yema.x + m.lado * separacion, 
+        m.yema.y + Math.sin(t * 0.5 + fase) * 0.025 * mov * balanceoFactor, 
+        m.yema.z
+      );
       m.pivote.rotation.set(
-        Math.sin(t * 0.27 + fase) * 0.03 * mov,
-        m.lado * (0.03 + Math.sin(t * 0.31 + fase) * 0.05) * mov,
-        Math.sin(t * 0.23 + fase) * 0.012 * mov,
+        Math.sin(t * 0.27 + fase) * 0.03 * mov * balanceoFactor,
+        m.lado * (0.03 + Math.sin(t * 0.31 + fase) * 0.05) * mov * balanceoFactor,
+        Math.sin(t * 0.23 + fase) * 0.012 * mov * balanceoFactor,
       );
     }
 

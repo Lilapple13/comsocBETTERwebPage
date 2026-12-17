@@ -1,3 +1,4 @@
+import { SubirImagen } from "./SubirImagen";
 import { haciaLima } from "@/lib/lima";
 import {
   AUDIENCIAS,
@@ -98,10 +99,7 @@ export function FormEvento({
         <label htmlFor="enlaceExterno">Enlace de inscripción u otra página (https, opcional)</label>
         <input id="enlaceExterno" name="enlaceExterno" type="url" defaultValue={valores?.enlaceExterno ?? ""} />
       </div>
-      <div>
-        <label htmlFor="imagenUrl">Imagen (https:// o ruta del sitio, opcional)</label>
-        <input id="imagenUrl" name="imagenUrl" defaultValue={valores?.imagenUrl ?? ""} />
-      </div>
+      <SubirImagen nombre="imagenUrl" etiqueta="Imagen del evento (opcional)" carpeta="eventos" valorInicial={valores?.imagenUrl} />
       <div>
         <label htmlFor="estado">Estado</label>
         <select id="estado" name="estado" defaultValue={valores?.estado ?? "BORRADOR"}>

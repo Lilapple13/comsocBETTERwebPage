@@ -246,7 +246,11 @@ export function FormularioPostulacion({
               aria-invalid={invalido("consentimiento")} aria-describedby={describe("consentimiento")} />
             <span>
               Acepto que el capítulo use mis datos personales solo para gestionar
-              mi postulación. [Enlace a la política de datos: pendiente]
+              mi postulación, según la{" "}
+              <a href="/politica-de-datos" target="_blank" rel="noopener" className="enlace">
+                política de datos
+              </a>
+              .
             </span>
           </label>
           {errores.consentimiento && (

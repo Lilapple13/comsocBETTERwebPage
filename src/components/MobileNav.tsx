@@ -46,14 +46,14 @@ export function MobileNav({ enlaces }: Props) {
               <li key={e.href} className="border-b border-linea last:border-0">
                 <Link
                   href={e.href}
-                  className="block py-4 font-serif text-3xl tracking-tight text-tiza transition-all duration-200 hover:translate-x-2 hover:text-acento"
+                  className="block py-4 font-serif text-2xl sm:text-3xl tracking-tight text-tiza transition-all duration-200 hover:translate-x-2 hover:text-acento"
                   onClick={() => setAbiertoEn(null)}
                 >
                   {e.nombre}
                 </Link>
               </li>
             ))}
-            <li className="py-4 sm:hidden">
+            <li className="py-4 md:hidden">
               <Link
                 href="/postular"
                 className="boton boton-primario w-full"

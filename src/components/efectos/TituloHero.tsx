@@ -1,12 +1,27 @@
 "use client";
 
 // Titular que entra letra por letra y palabra por palabra (SplitText de GSAP).
-import { useRef } from "react";
+import { useRef, useSyncExternalStore } from "react";
 import gsap from "gsap";
 import { SplitText } from "gsap/SplitText";
 import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(SplitText, useGSAP);
+
+function useFontsReady(): boolean {
+  return useSyncExternalStore(
+    (cb) => {
+      if (typeof document === "undefined" || !document.fonts?.ready) {
+        cb();
+        return () => {};
+      }
+      document.fonts.ready.then(cb).catch(cb);
+      return () => {};
+    },
+    () => true,
+    () => false,
+  );
+}
 
 export function TituloHero({
   texto,
@@ -19,11 +34,12 @@ export function TituloHero({
   className?: string;
 }) {
   const ref = useRef<HTMLHeadingElement>(null);
+  const fontsReady = useFontsReady();
 
   useGSAP(
     () => {
       const el = ref.current;
-      if (!el) return;
+      if (!el || !fontsReady) return;
       const mm = gsap.matchMedia();
       mm.add("(prefers-reduced-motion: no-preference)", () => {
         let division: SplitText | undefined;
@@ -42,11 +58,7 @@ export function TituloHero({
           });
         };
 
-        if (typeof document !== "undefined" && document.fonts?.ready) {
-          document.fonts.ready.then(animar).catch(animar);
-        } else {
-          animar();
-        }
+        animar();
 
         return () => {
           cancelado = true;
@@ -55,11 +67,11 @@ export function TituloHero({
       });
       return () => mm.revert();
     },
-    { scope: ref },
+    { scope: ref, dependencies: [fontsReady] },
   );
 
   return (
-    <h1 ref={ref} className={className}>
+    <h1 ref={ref} className={className} style={{ visibility: fontsReady ? "visible" : "hidden" }}>
       {acento && texto.endsWith(acento) ? (
         <>
           {texto.slice(0, texto.length - acento.length)}

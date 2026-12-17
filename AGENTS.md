@@ -105,3 +105,11 @@ public/             → Assets estáticos (imágenes, favicon)
 - No crear endpoints API públicos; usar Server Actions para mutaciones.
 - No almacenar secretos en el código; todo va en `.env`.
 - No cambiar la estructura de carpetas sin actualizar este archivo.
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

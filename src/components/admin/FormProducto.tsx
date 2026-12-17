@@ -1,3 +1,4 @@
+import { SubirImagen } from "./SubirImagen";
 interface Valores {
   campanaId: string;
   nombre: string;
@@ -69,10 +70,7 @@ export function FormProducto({
           <input id="orden" name="orden" type="number" defaultValue={valores?.orden ?? 0} />
         </div>
       </div>
-      <div>
-        <label htmlFor="imagenUrl">Imagen (dirección https, opcional)</label>
-        <input id="imagenUrl" name="imagenUrl" type="url" defaultValue={valores?.imagenUrl ?? ""} />
-      </div>
+      <SubirImagen nombre="imagenUrl" etiqueta="Imagen del producto (opcional)" carpeta="productos" valorInicial={valores?.imagenUrl} />
       <label className="flex items-center gap-3 font-normal">
         <input type="checkbox" name="requiereFoto" defaultChecked={valores?.requiereFoto ?? false} className="size-5" />
         Pide una foto de referencia (el cliente la envía por WhatsApp)

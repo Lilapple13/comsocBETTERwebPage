@@ -2,6 +2,7 @@
 
 import { headers } from "next/headers";
 import { enviarCorreo } from "@/lib/email";
+import { MENSAJE_LIMITE, registrarIntento, superaLimite } from "@/lib/limite";
 import { formatearSoles } from "@/lib/format";
 import { esquemaPedido, type EstadoPedidoForm } from "@/lib/pedido";
 import { SITE } from "@/lib/site";
@@ -33,6 +34,9 @@ export async function enviarPedido(
 
   const cabeceras = await headers();
   const ip = cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (await superaLimite("pedido", ip)) {
+    return fallo(previo, { mensaje: MENSAJE_LIMITE });
+  }
   const token = String(formData.get("cf-turnstile-response") ?? "");
   if (!(await verificarTurnstile(token, ip))) {
     return fallo(previo, {
@@ -40,6 +44,8 @@ export async function enviarPedido(
       mensaje: "No pudimos verificar que eres una persona. Espera un momento y vuelve a intentarlo.",
     });
   }
+
+  await registrarIntento("pedido", ip);
 
   let resultado;
   try {

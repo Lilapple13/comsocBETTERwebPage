@@ -64,6 +64,11 @@ export function Footer({ enModoEjemplo }: { enModoEjemplo: boolean }) {
         <div className="contenedor flex flex-wrap items-center justify-between gap-3 py-5 text-sm text-humo">
           <p>© {new Date().getFullYear()} {SITE.nombre} {SITE.universidad}</p>
           <ul className="flex gap-5">
+            <li>
+              <Link href="/politica-de-datos" className="enlace text-humo hover:text-acento">
+                Política de datos
+              </Link>
+            </li>
             {SITE.enlacesExternos.map((e) => (
               <li key={e.nombre}>
                 <a href={e.url} className="enlace text-humo hover:text-acento" rel="noopener noreferrer" target="_blank">

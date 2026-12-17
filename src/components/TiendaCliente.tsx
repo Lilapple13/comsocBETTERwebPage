@@ -235,7 +235,10 @@ export function TiendaCliente({ campana, claveSitio }: { campana: CampanaTienda;
         <div className="campo sm:col-span-2">
           <label className="flex items-start gap-3 font-normal">
             <input type="checkbox" name="consentimiento" required className="mt-1.5 size-5 shrink-0" aria-invalid={invalido("consentimiento")} aria-describedby={describe("consentimiento")} />
-            <span>Acepto que el capítulo use mis datos personales solo para gestionar mi pedido. [Enlace a la política de datos: pendiente]</span>
+            <span>
+              Acepto que el capítulo use mis datos personales solo para gestionar mi pedido, según la{" "}
+              <a href="/politica-de-datos" target="_blank" rel="noopener" className="enlace">política de datos</a>.
+            </span>
           </label>
           {errores.consentimiento && <p id="consentimiento-error" className="error-campo">{errores.consentimiento}</p>}
         </div>

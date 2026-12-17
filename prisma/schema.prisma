@@ -323,3 +323,17 @@ model PedidoItem {
 
   @@index([pedidoId])
 }
+
+// ---------------------------------------------------------------
+// LÍMITE DE ENVÍOS POR IP
+// Solo se guarda un hash de la IP (no la IP), y se borra a los 2 días.
+// ---------------------------------------------------------------
+
+model IntentoEnvio {
+  id       String   @id @default(cuid())
+  tipo     String   // "postulacion" | "pedido"
+  ipHash   String
+  creadoEn DateTime @default(now())
+
+  @@index([tipo, ipHash, creadoEn])
+}

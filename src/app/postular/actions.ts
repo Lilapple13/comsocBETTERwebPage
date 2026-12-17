@@ -3,6 +3,7 @@
 import { headers } from "next/headers";
 import { registrarPostulacion } from "@/lib/data";
 import { enviarCorreo } from "@/lib/email";
+import { MENSAJE_LIMITE, registrarIntento, superaLimite } from "@/lib/limite";
 import {
   esquemaPostulacion,
   type EstadoFormulario,
@@ -42,6 +43,9 @@ export async function enviarPostulacion(
   // 3. Antispam (Turnstile).
   const cabeceras = await headers();
   const ip = cabeceras.get("x-forwarded-for")?.split(",")[0]?.trim();
+  if (await superaLimite("postulacion", ip)) {
+    return fallo(previo, { mensaje: MENSAJE_LIMITE });
+  }
   const token = String(formData.get("cf-turnstile-response") ?? "");
   if (!(await verificarTurnstile(token, ip))) {
     return fallo(previo, {
@@ -50,6 +54,8 @@ export async function enviarPostulacion(
         "No pudimos verificar que eres una persona. Espera un momento y vuelve a intentarlo.",
     });
   }
+
+  await registrarIntento("postulacion", ip);
 
   // 4. Guardar.
   const datos = analisis.data;

@@ -25,20 +25,20 @@ function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean 
   const conHora = !evento.fechaTexto && tieneHora(evento.inicio);
 
   return (
-    <li className="group grid gap-4 border-b border-linea py-6 transition-all duration-300 hover:bg-hielo/50 md:grid-cols-12 md:gap-8">
-      <div className="text-sm text-humo md:col-span-3">
+    <li className="group grid gap-4 border-b border-linea py-5 sm:py-6 transition-all duration-300 hover:bg-hielo/50 grid-cols-1 sm:grid-cols-12 sm:gap-6">
+      <div className="text-sm text-humo sm:col-span-3 sm:pt-1">
         <time dateTime={isoFecha(evento.inicio)} className="block font-bold text-tiza transition-colors duration-300 group-hover:text-acento">
           {fecha}
         </time>
         {conHora && (
-          <span>
+          <span className="block mt-1">
             {formatearHora(evento.inicio)}
             {evento.fin && tieneHora(evento.fin) ? ` – ${formatearHora(evento.fin)}` : ""}
           </span>
         )}
       </div>
-      <div className="md:col-span-6">
-        <h3 className="nombre text-2xl transition-colors duration-300 group-hover:text-acento">{evento.titulo}</h3>
+      <div className="sm:col-span-6">
+        <h3 className="nombre text-xl sm:text-2xl transition-colors duration-300 group-hover:text-acento">{evento.titulo}</h3>
         <p className="mt-1 text-sm font-bold">
           {etiquetas.join(" · ")}
           {evento.lugar ? ` · ${evento.lugar}` : ""}
@@ -62,13 +62,13 @@ function EventoFila({ evento, terminado }: { evento: Evento; terminado: boolean 
         )}
       </div>
       {evento.imagenUrl && (
-        <div className="md:col-span-3">
+        <div className="sm:col-span-3">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={evento.imagenUrl}
             alt={`Imagen del evento ${evento.titulo}`}
             loading="lazy"
-            className="aspect-[16/10] w-full max-w-sm border border-linea-fuerte object-cover transition-all duration-300 group-hover:border-acento/40 md:max-w-none"
+            className="aspect-[16/10] w-full max-w-sm border border-linea-fuerte object-cover transition-all duration-300 group-hover:border-acento/40 sm:max-w-none"
           />
         </div>
       )}

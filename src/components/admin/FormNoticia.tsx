@@ -1,3 +1,4 @@
+import { SubirImagen } from "./SubirImagen";
 import { CATEGORIAS, type CategoriaNoticia } from "@/lib/types";
 
 interface Valores {
@@ -54,10 +55,7 @@ export function FormNoticia({
         <p className="ayuda">Usa ## para subtítulos, **negrita**, - para listas y &gt; para citas.</p>
         <textarea id="contenidoMd" name="contenidoMd" required rows={16} defaultValue={valores?.contenidoMd} className="font-mono" />
       </div>
-      <div>
-        <label htmlFor="portadaUrl">Imagen de portada (dirección https, opcional)</label>
-        <input id="portadaUrl" name="portadaUrl" type="url" defaultValue={valores?.portadaUrl ?? ""} />
-      </div>
+      <SubirImagen nombre="portadaUrl" etiqueta="Imagen de portada (opcional)" carpeta="noticias" valorInicial={valores?.portadaUrl} />
       <div>
         <label htmlFor="hashtags">Hashtags (separados por comas o espacios)</label>
         <input id="hashtags" name="hashtags" maxLength={200} defaultValue={valores?.hashtags.join(", ")} />

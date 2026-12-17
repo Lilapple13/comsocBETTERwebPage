@@ -36,6 +36,7 @@ export interface Noticia {
   categoria: CategoriaNoticia;
   autor: string;
   hashtags: string[];
+  portadaUrl?: string | null;
   publicadaEn: Date | null;
 }
 

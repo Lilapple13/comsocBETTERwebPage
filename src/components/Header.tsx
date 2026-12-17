@@ -28,8 +28,7 @@ export function Header() {
           </ul>
         </nav>
         <div className="flex items-center gap-3">
-          {/* En pantallas muy pequeñas, "Postular" va dentro del menú */}
-          <Magnet fuerza={0.22} radio={50} className="hidden sm:inline-flex">
+          <Magnet fuerza={0.22} radio={50} className="hidden md:inline-flex">
             <Link href="/postular" className="boton boton-primario">
               Postular
             </Link>
