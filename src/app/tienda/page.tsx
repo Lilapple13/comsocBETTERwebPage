@@ -28,7 +28,10 @@ export default async function Tienda() {
               Cuando abramos la siguiente campaña, podrás ver los productos y
               hacer tu pedido desde esta página.
             </p>
-            <Link href="/noticias" className="boton boton-primario mt-6">Leer las noticias</Link>
+            <div className="mt-6 flex flex-wrap gap-4">
+              <Link href="/noticias" className="boton boton-primario">Leer las noticias</Link>
+              <Link href="/tienda/pedido" className="boton boton-borde">Seguir mi pedido</Link>
+            </div>
           </div>
         </section>
       </>
@@ -48,10 +51,15 @@ export default async function Tienda() {
       </Reveal>
       <section className="py-16 md:py-24">
         <Reveal className="contenedor max-w-4xl">
-          <p className="mb-10 text-hueso/80">
-            Pedidos hasta el <strong>{formatearFecha(campana.ventaHasta)}</strong>.
-            El pedido se confirma por WhatsApp.
-          </p>
+          <div className="mb-10 flex flex-wrap items-center justify-between gap-4">
+            <p className="text-hueso/80">
+              Pedidos hasta el <strong>{formatearFecha(campana.ventaHasta)}</strong>.
+              El pedido se confirma por WhatsApp.
+            </p>
+            <Link href="/tienda/pedido" className="enlace font-bold">
+              ¿Ya pediste? Sigue tu pedido →
+            </Link>
+          </div>
           {clave ? (
             <TiendaCliente campana={campana} claveSitio={clave} />
           ) : (

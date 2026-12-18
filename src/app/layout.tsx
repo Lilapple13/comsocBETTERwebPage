@@ -8,10 +8,11 @@ import "@fontsource-variable/jetbrains-mono/index.css";
 import "./globals.css";
 import { Header } from "@/components/Header";
 import { Footer } from "@/components/Footer";
-import { SITE } from "@/lib/site";
+import { SITE, siteUrl } from "@/lib/site";
 import { modoEjemplo } from "@/lib/data";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl()),
   title: {
     default: `${SITE.nombre} ${SITE.universidad}`,
     template: `%s | ${SITE.nombre} ${SITE.universidad}`,
@@ -21,6 +22,11 @@ export const metadata: Metadata = {
     type: "website",
     locale: "es_PE",
     siteName: `${SITE.nombre} ${SITE.universidad}`,
+    title: `${SITE.nombre} ${SITE.universidad}`,
+    description: SITE.descripcion,
+  },
+  twitter: {
+    card: "summary_large_image",
     title: `${SITE.nombre} ${SITE.universidad}`,
     description: SITE.descripcion,
   },

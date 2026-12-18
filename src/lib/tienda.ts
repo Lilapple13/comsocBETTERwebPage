@@ -195,3 +195,57 @@ export function urlWhatsapp(texto: string): string | null {
   if (!numero) return null;
   return `https://wa.me/${numero}?text=${encodeURIComponent(texto)}`;
 }
+
+export interface PedidoPublico {
+  codigo: string;
+  campana: string;
+  estado: keyof typeof import("./types").ESTADOS_PEDIDO;
+  estadoPago: keyof typeof import("./types").ESTADOS_PAGO;
+  metodoPago: MetodoPago;
+  total: number;
+  ubicacionEntrega: string;
+  fechaEntrega: Date | null;
+  creadoEn: Date;
+  items: { nombreProducto: string; cantidad: number; subtotal: number }[];
+}
+
+// Consulta pública por código corto (ej. "CAM-4076"). No devuelve datos
+// personales del cliente (correo, teléfono, nombre o dedicatoria).
+export async function getPedidoPorCodigo(raw: string): Promise<PedidoPublico | null> {
+  const codigo = raw.trim().toUpperCase();
+  if (!/^[A-Z]{2,5}-\d{3,6}$/.test(codigo)) return null;
+  if (!process.env.DATABASE_URL) return null;
+  const prisma = await db();
+  const p = await prisma.pedido.findUnique({
+    where: { codigo },
+    select: {
+      codigo: true,
+      estado: true,
+      estadoPago: true,
+      metodoPago: true,
+      total: true,
+      ubicacionEntrega: true,
+      fechaEntrega: true,
+      creadoEn: true,
+      campana: { select: { nombre: true, fechaEntrega: true } },
+      items: { select: { nombreProducto: true, precioUnitario: true, cantidad: true } },
+    },
+  });
+  if (!p) return null;
+  return {
+    codigo: p.codigo,
+    campana: p.campana.nombre,
+    estado: p.estado,
+    estadoPago: p.estadoPago,
+    metodoPago: p.metodoPago,
+    total: Number(p.total.toString()),
+    ubicacionEntrega: p.ubicacionEntrega,
+    fechaEntrega: p.fechaEntrega ?? p.campana.fechaEntrega,
+    creadoEn: p.creadoEn,
+    items: p.items.map((i) => ({
+      nombreProducto: i.nombreProducto,
+      cantidad: i.cantidad,
+      subtotal: (aCentimos(i.precioUnitario) * i.cantidad) / 100,
+    })),
+  };
+}

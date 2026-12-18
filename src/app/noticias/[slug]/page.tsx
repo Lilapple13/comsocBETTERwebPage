@@ -14,7 +14,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const noticia = await getNoticia(slug);
   if (!noticia) return { title: "Noticia no encontrada" };
-  return { title: noticia.titulo, description: noticia.resumen };
+  return {
+    title: noticia.titulo,
+    description: noticia.resumen,
+    openGraph: {
+      type: "article",
+      title: noticia.titulo,
+      description: noticia.resumen,
+      publishedTime: noticia.publicadaEn?.toISOString(),
+      ...(noticia.portadaUrl ? { images: [{ url: noticia.portadaUrl }] } : {}),
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: noticia.titulo,
+      description: noticia.resumen,
+      ...(noticia.portadaUrl ? { images: [noticia.portadaUrl] } : {}),
+    },
+  };
 }
 
 export default async function NoticiaPagina({ params }: Props) {
