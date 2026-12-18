@@ -70,3 +70,24 @@ export async function guardarProducto(id: string | null, formData: FormData) {
   }
   volver(destino, { aviso: id ? "guardado" : "creado" });
 }
+
+export async function archivarProducto(id: string) {
+  await requerirAdmin("TIENDA");
+  const { prisma } = await import("@/lib/prisma");
+  await prisma.producto.update({ where: { id }, data: { activo: false } });
+  volver(`${RUTA}/${id}`, { aviso: "archivado" });
+}
+
+// Solo se puede eliminar un producto sin pedidos; si los tiene, hay que ocultarlo.
+export async function eliminarProducto(id: string) {
+  await requerirAdmin("TIENDA");
+  const { prisma } = await import("@/lib/prisma");
+  const usados = await prisma.pedidoItem.count({ where: { productoId: id } });
+  if (usados > 0) {
+    volver(`${RUTA}/${id}`, {
+      error: "Este producto tiene pedidos asociados. Archívalo o desmarca «Activo» para ocultarlo en vez de eliminarlo.",
+    });
+  }
+  await prisma.producto.delete({ where: { id } });
+  volver(RUTA, { aviso: "eliminado" });
+}

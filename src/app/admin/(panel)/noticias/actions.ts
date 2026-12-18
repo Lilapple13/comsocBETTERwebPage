@@ -79,3 +79,17 @@ export async function guardarNoticia(id: string | null, formData: FormData) {
   }
   volver(destino, { aviso: id ? "guardado" : "creado" });
 }
+
+export async function archivarNoticia(id: string) {
+  await requerirAdmin("CONTENIDO");
+  const { prisma } = await import("@/lib/prisma");
+  await prisma.noticia.update({ where: { id }, data: { estado: "BORRADOR" } });
+  volver(`${RUTA}/${id}`, { aviso: "archivado" });
+}
+
+export async function eliminarNoticia(id: string) {
+  await requerirAdmin("CONTENIDO");
+  const { prisma } = await import("@/lib/prisma");
+  await prisma.noticia.delete({ where: { id } });
+  volver(RUTA, { aviso: "eliminado" });
+}

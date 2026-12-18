@@ -1,6 +1,7 @@
 const AVISOS: Record<string, string> = {
   guardado: "Cambios guardados.",
   creado: "Creado correctamente.",
+  archivado: "Archivado (ocultado del sitio).",
   eliminado: "Eliminado correctamente.",
   "sin-permiso": "No tienes permiso para esa sección.",
 };

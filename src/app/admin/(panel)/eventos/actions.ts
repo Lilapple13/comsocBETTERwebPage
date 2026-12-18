@@ -88,3 +88,17 @@ export async function guardarEvento(id: string | null, formData: FormData) {
   }
   volver(destino, { aviso: id ? "guardado" : "creado" });
 }
+
+export async function archivarEvento(id: string) {
+  await requerirAdmin("CONTENIDO");
+  const { prisma } = await import("@/lib/prisma");
+  await prisma.evento.update({ where: { id }, data: { estado: "BORRADOR" } });
+  volver(`${RUTA}/${id}`, { aviso: "archivado" });
+}
+
+export async function eliminarEvento(id: string) {
+  await requerirAdmin("CONTENIDO");
+  const { prisma } = await import("@/lib/prisma");
+  await prisma.evento.delete({ where: { id } });
+  volver(RUTA, { aviso: "eliminado" });
+}
